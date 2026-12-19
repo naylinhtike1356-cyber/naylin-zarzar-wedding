@@ -292,24 +292,80 @@
       }
       .field textarea { resize: vertical; min-height: 76px; }
       .field input:focus, .field textarea:focus { outline: 2px solid var(--gold-soft); outline-offset: 1px; border-color: var(--gold-soft); }
-      .choice-row { display: flex; gap: 10px; flex-wrap: wrap; }
+      .rsvp-intro { text-align: center; color: var(--muted); font-size: 15px; line-height: 1.9; margin: 12px auto 4px; max-width: 460px; text-wrap: balance; }
+      .rsvp-floral { display: flex; justify-content: center; margin: 14px auto 0; color: var(--gold-soft); opacity: .9; }
+      .rsvp-floral svg { width: min(240px, 66vw); height: auto; }
+      .step-num {
+        display: inline-flex; align-items: center; justify-content: center; flex: none;
+        width: 26px; height: 26px; border-radius: 50%; margin-right: 9px; vertical-align: -6px;
+        background: linear-gradient(135deg, #e6bd45, #b8860b); color: #fffdf4;
+        font-family: "Cormorant Garamond", serif; font-size: 16px; font-weight: 700; line-height: 1;
+      }
+      .field input[type="text"], .field textarea { padding: 13px 16px; border-radius: 16px; }
+      .field.has-error input[type="text"] { border-color: #c2410c; box-shadow: 0 0 0 3px rgba(194, 65, 12, .16); }
+      .field-error-msg { display: none; color: #c2410c; font-size: 14px; font-weight: 700; margin: 8px 2px 0; line-height: 1.7; }
+      .field.has-error .field-error-msg { display: block; }
+      @media (prefers-color-scheme: dark) { .field-error-msg { color: #fdba74; } .field.has-error input[type="text"] { border-color: #fdba74; } }
+      .choice-row { display: flex; gap: 12px; }
       .choice {
-        flex: 1 1 140px; display: flex; align-items: center; justify-content: center; gap: 8px;
-        border: 1.5px solid var(--line); border-radius: 14px; padding: 10px 8px; cursor: pointer;
-        font-weight: 700; color: var(--ink-soft); background: var(--paper-soft); min-height: 50px; text-align: center; font-size: 15px;
+        position: relative; flex: 1 1 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 9px;
+        border: 2px solid var(--line); border-radius: 20px; padding: 20px 10px 17px; cursor: pointer;
+        font-weight: 800; color: var(--ink-soft); background: var(--paper-soft);
+        min-height: 108px; text-align: center; font-size: 16px; line-height: 1.65;
+        transition: border-color .18s ease, background .18s ease, box-shadow .18s ease, transform .15s ease;
       }
-      .choice input { width: 18px; height: 18px; accent-color: var(--gold); flex: none; }
-      .choice:has(input:checked) { border-color: var(--gold); color: var(--gold); background: var(--paper); box-shadow: 0 0 0 3px rgba(201, 162, 39, .18); }
+      .choice:active { transform: scale(.98); }
+      .choice input { position: absolute; inset: 0; opacity: 0; width: 100%; height: 100%; min-height: 0; margin: 0; cursor: pointer; }
+      .choice:focus-within { outline: 2px solid var(--gold-soft); outline-offset: 2px; }
+      .choice .choice-ico {
+        display: flex; align-items: center; justify-content: center;
+        width: 46px; height: 46px; border-radius: 50%; flex: none;
+        border: 2px solid var(--gold-pale); background: var(--paper); color: var(--muted);
+        font-size: 23px; font-weight: 800; line-height: 1;
+        transition: background .18s ease, color .18s ease, border-color .18s ease;
+      }
+      .choice:has(input:checked) {
+        border-color: var(--gold); color: var(--ink); background: var(--paper);
+        box-shadow: 0 0 0 3px rgba(201, 162, 39, .22), var(--shadow-sm);
+      }
+      .choice:has(input:checked) .choice-ico {
+        background: linear-gradient(135deg, #e6bd45, #b8860b 60%, #96690a);
+        border-color: #96690a; color: #fffdf4;
+      }
       .guest-row { display: flex; align-items: center; justify-content: space-between; gap: 14px; flex-wrap: wrap; }
-      .stepper { display: flex; align-items: center; gap: 13px; }
+      .guest-row.is-hidden { display: none; }
+      .stepper { display: flex; align-items: center; gap: 16px; }
       .stepper button {
-        width: 44px; height: 44px; border-radius: 50%; border: 1.5px solid var(--gold-soft);
-        background: var(--paper); color: var(--gold); font-size: 21px; font-weight: 800; cursor: pointer; line-height: 1;
+        width: 54px; height: 54px; border-radius: 50%; border: 2px solid var(--gold-soft);
+        background: var(--paper); color: var(--gold); font-size: 26px; font-weight: 800; cursor: pointer; line-height: 1;
+        box-shadow: var(--shadow-sm); transition: transform .15s ease, opacity .15s ease;
       }
-      .stepper .val { font-family: "Cormorant Garamond", serif; font-size: 27px; font-weight: 700; color: var(--ink); min-width: 30px; text-align: center; }
+      .stepper button:active { transform: scale(.94); }
+      .stepper button:disabled { opacity: .35; cursor: default; box-shadow: none; }
+      .stepper .val { font-family: "Cormorant Garamond", serif; font-size: 36px; font-weight: 700; color: var(--ink); min-width: 40px; text-align: center; line-height: 1.2; }
+      .rsvp-submit { padding: 16px 22px; font-size: 17.5px; min-height: 60px; }
+      html[lang="en"] .rsvp-submit { font-size: 21px; }
+      #rsvpPreview { display: none; margin-top: 24px; }
+      #rsvpPreview.show { display: block; }
+      .rsvp-preview-label {
+        display: flex; align-items: center; gap: 12px; color: var(--gold);
+        font-weight: 800; font-size: 15px; margin: 0 0 10px; text-wrap: balance;
+      }
+      .rsvp-preview-label::before, .rsvp-preview-label::after {
+        content: ""; flex: 1; height: 1px;
+        background: linear-gradient(90deg, transparent, var(--gold-soft), transparent);
+      }
       #rsvpOut {
-        display: none; margin-top: 18px; background: var(--paper-soft); border: 1.5px dashed var(--gold-soft);
-        border-radius: 16px; padding: 16px; color: var(--ink); font-size: 15.5px; white-space: pre-wrap; text-align: left;
+        background: var(--paper-soft); border: 1.5px dashed var(--gold-soft);
+        border-radius: 18px; padding: 18px; color: var(--ink); font-size: 16px;
+        line-height: 1.9; white-space: pre-wrap; text-align: left;
+      }
+      .rsvp-copy-btn { padding: 16px 22px; font-size: 17.5px; min-height: 60px; }
+      html[lang="en"] .rsvp-copy-btn { font-size: 21px; }
+      #rsvpHint { text-align: center; color: var(--muted); font-size: 14.5px; line-height: 1.85; margin: 14px 4px 0; text-wrap: balance; }
+      @media (max-width: 430px) {
+        .choice { font-size: 14.5px; padding: 18px 6px 15px; min-height: 102px; }
+        .guest-line { padding: 12px 18px 14px; }
       }
 
       /* ============ Footer ============ */
@@ -347,15 +403,34 @@
       }
       @keyframes foilShine { 0%,100% { background-position: 0% center; } 50% { background-position: 100% center; } }
       .cover-names.gold-foil, .hero-names .gold-foil { text-shadow: none; filter: drop-shadow(0 1px 0 rgba(253,254,254,.85)); }
+      /* Invited guest's name on the cover — unmissable and elegant */
+      .cover-card { overflow-y: auto; }
+      .cover-card.has-guest .cover-arch { width: min(196px, 54vw); }
+      .cover-card.has-guest .cover-invite { margin-top: 16px; font-size: 32px; }
+      .cover-card.has-guest .cover-date { margin: 6px 0 16px; }
       .guest-line {
-        display: none; margin: 16px auto 0; max-width: 92%;
-        background: rgba(253,254,254,.82); border: 1px solid var(--gold-pale);
-        border-radius: 999px; padding: 7px 20px; color: var(--ink);
-        font-weight: 700; font-size: 15px; line-height: 1.6; box-shadow: var(--shadow-sm);
+        display: none; margin: 0 auto 22px; max-width: min(430px, 94%);
+        background: rgba(253,254,254,.9); border: 1px solid var(--gold-soft);
+        outline: 1px solid var(--gold-pale); outline-offset: 4px;
+        border-radius: 20px; padding: 14px 30px 16px; color: var(--ink);
+        box-shadow: var(--shadow-sm); text-align: center;
       }
-      @media (prefers-color-scheme: dark) { .guest-line { background: rgba(13,33,66,.88); } }
+      @media (prefers-color-scheme: dark) { .guest-line { background: rgba(13,33,66,.92); } }
       .guest-line.show { display: block; }
-      .guest-line .g-name { color: var(--gold); font-weight: 800; }
+      .guest-line .g-orn { max-width: 170px; margin: 0 auto; }
+      .guest-line .g-orn.top { margin-bottom: 8px; }
+      .guest-line .g-orn.bottom { margin-top: 9px; }
+      .guest-line .g-label {
+        display: block; color: var(--muted); font-weight: 800;
+        font-size: 13.5px; line-height: 1.6; white-space: nowrap;
+      }
+      html[lang="en"] .guest-line .g-label { letter-spacing: .22em; text-transform: uppercase; font-size: 12.5px; }
+      .guest-line .g-name {
+        display: block; margin-top: 2px;
+        font-family: "Cormorant Garamond", "Noto Serif Myanmar", "Noto Serif Thai", "Noto Serif KR", serif;
+        font-weight: 800; font-size: clamp(27px, 7.6vw, 35px); line-height: 1.55;
+        color: var(--gold); text-wrap: balance; overflow-wrap: break-word;
+      }
       #coverPetals { position: absolute; inset: 0; overflow: hidden; pointer-events: none; }
       .cover-petal {
         position: absolute; top: -26px; pointer-events: none;
@@ -588,7 +663,7 @@
         <p class="cover-invite" data-my="The Wedding of" data-en="The Wedding of" data-th="งานมงคลสมรสของ" data-ko="결혼식">The Wedding of</p>
         <p class="cover-names gold-foil" data-my="မောင်နေလင်းထိုက် &amp; မဇာဇာသက်" data-en="Nay Lin Htike &amp; Zar Zar Thet" data-th="เน ลิน ไทก์ &amp; ซาร์ ซาร์ เท็ต (မောင်နေလင်းထိုက် &amp; မဇာဇာသက်)" data-ko="네 린 타이크 &amp; 자 자 텟 (မောင်နေလင်းထိုက် &amp; မဇာဇာသက်)">မောင်နေလင်းထိုက် &amp; မဇာဇာသက်</p>
         <p class="cover-date">04 . 02 . 2027</p>
-        <p class="guest-line" id="guestLine" aria-live="polite"></p>
+        <div class="guest-line" id="guestLine" aria-live="polite"></div>
         <button class="seal" id="openBtn" type="button"><span data-my="ဖိတ်စာ" data-en="Open" data-th="เปิด" data-ko="열기">ဖိတ်စာ</span><br /><span data-my="ဖွင့်ရန်" data-en="Invitation" data-th="การ์ดเชิญ" data-ko="청첩장">ဖွင့်ရန်</span></button>
       </div>
     </div>
@@ -807,22 +882,35 @@
         <p class="eyebrow-script" data-my="RSVP" data-en="RSVP" data-th="ตอบรับการเข้าร่วม" data-ko="참석 회신">RSVP</p>
         <h2 class="title" data-my="အကြောင်းပြန်ရန်" data-en="Kindly Respond" data-th="กรุณาตอบรับ" data-ko="참석 여부 회신">အကြောင်းပြန်ရန်</h2>
         <div class="ornament"><span class="diamond"></span></div>
+        <p class="rsvp-intro" data-my="တက်ရောက်နိုင်ခြင်း ရှိမရှိကို အောက်မှာ ရွေးချယ်ပြီး အကြောင်းပြန်ပေးပါ — တစ်မိနစ်ပဲ ကြာပါမယ်။" data-en="Please let us know whether you can join us — it takes just a moment." data-th="กรุณาแจ้งให้เราทราบว่าท่านสามารถมาร่วมงานได้หรือไม่ ใช้เวลาเพียงครู่เดียว" data-ko="참석 가능 여부를 아래에서 선택해 알려 주세요. 잠시만 걸립니다.">တက်ရောက်နိုင်ခြင်း ရှိမရှိကို အောက်မှာ ရွေးချယ်ပြီး အကြောင်းပြန်ပေးပါ — တစ်မိနစ်ပဲ ကြာပါမယ်။</p>
+        <div class="rsvp-floral" aria-hidden="true">
+          <svg viewBox="0 0 280 36" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="round">
+            <path d="M4 18 C40 4, 70 32, 104 18 C116 13, 124 8, 132 14"/>
+            <path d="M276 18 C240 4, 210 32, 176 18 C164 13, 156 8, 148 14"/>
+            <path d="M52 18 c-6-8 4-14 9-8 c4 5-2 11-7 8"/>
+            <path d="M228 18 c6-8-4-14-9-8 c-4 5 2 11 7 8"/>
+            <path d="M140 6 L150 18 L140 30 L130 18 Z" fill="currentColor" stroke="none"/>
+            <circle cx="112" cy="18" r="2.4" fill="currentColor" stroke="none"/>
+            <circle cx="168" cy="18" r="2.4" fill="currentColor" stroke="none"/>
+          </svg>
+        </div>
 
-        <div class="field">
-          <label for="guestName" data-my="သင့်နာမည်" data-en="Your name" data-th="ชื่อของท่าน" data-ko="이름">သင့်နာမည်</label>
+        <div class="field" id="nameField">
+          <label for="guestName"><span class="step-num" aria-hidden="true">1</span><span data-my="သင့်နာမည်" data-en="Your name" data-th="ชื่อของท่าน" data-ko="이름">သင့်နာမည်</span></label>
           <input type="text" id="guestName" autocomplete="name" data-my-ph="နာမည် ရေးထည့်ပါ" data-en-ph="Enter your name" data-th-ph="กรอกชื่อของท่าน" data-ko-ph="이름을 입력하세요" placeholder="နာမည် ရေးထည့်ပါ" />
+          <p class="field-error-msg" id="nameError" role="alert" data-my="ကျေးဇူးပြု၍ သင့်နာမည်ကို ရေးထည့်ပေးပါ။" data-en="Please enter your name." data-th="กรุณากรอกชื่อของท่าน" data-ko="이름을 입력해 주세요.">ကျေးဇူးပြု၍ သင့်နာမည်ကို ရေးထည့်ပေးပါ။</p>
         </div>
 
         <div class="field">
-          <span class="f-label" data-my="တက်ရောက်မှု" data-en="Will you attend?" data-th="ท่านจะมาร่วมงานหรือไม่?" data-ko="참석하시겠습니까?">တက်ရောက်မှု</span>
+          <span class="f-label"><span class="step-num" aria-hidden="true">2</span><span data-my="တက်ရောက်မှု" data-en="Will you attend?" data-th="ท่านจะมาร่วมงานหรือไม่?" data-ko="참석하시겠습니까?">တက်ရောက်မှု</span></span>
           <div class="choice-row">
-            <label class="choice"><input type="radio" name="attend" value="yes" checked /> <span data-my="တက်ရောက်ပါမည်" data-en="Joyfully accepts" data-th="ยินดีมาร่วมงาน" data-ko="기쁘게 참석합니다">တက်ရောက်ပါမည်</span></label>
-            <label class="choice"><input type="radio" name="attend" value="no" /> <span data-my="မတက်ရောက်နိုင်ပါ" data-en="Regretfully declines" data-th="เสียใจ ไม่สามารถมาร่วมงานได้" data-ko="아쉽게도 참석할 수 없습니다">မတက်ရောက်နိုင်ပါ</span></label>
+            <label class="choice"><input type="radio" name="attend" value="yes" checked /><span class="choice-ico" aria-hidden="true">✓</span><span data-my="တက်ရောက်ပါမည်" data-en="Joyfully accepts" data-th="ยินดีมาร่วมงาน" data-ko="기쁘게 참석합니다">တက်ရောက်ပါမည်</span></label>
+            <label class="choice"><input type="radio" name="attend" value="no" /><span class="choice-ico" aria-hidden="true">✗</span><span data-my="မတက်ရောက်နိုင်ပါ" data-en="Regretfully declines" data-th="เสียใจ ไม่สามารถมาร่วมงานได้" data-ko="아쉽게도 참석할 수 없습니다">မတက်ရောက်နိုင်ပါ</span></label>
           </div>
         </div>
 
-        <div class="field guest-row">
-          <span class="f-label" style="margin:0;" data-my="ဧည့်သည် အရေအတွက်" data-en="Number of guests" data-th="จำนวนแขก" data-ko="참석 인원">ဧည့်သည် အရေအတွက်</span>
+        <div class="field guest-row" id="guestCountField">
+          <span class="f-label" style="margin:0;"><span class="step-num" aria-hidden="true">3</span><span data-my="ဧည့်သည် အရေအတွက်" data-en="Number of guests" data-th="จำนวนแขก" data-ko="참석 인원">ဧည့်သည် အရေအတွက်</span></span>
           <div class="stepper">
             <button type="button" id="gMinus" aria-label="လျှော့ရန်">−</button>
             <span class="val" id="gVal">1</span>
@@ -832,18 +920,21 @@
 
 
         <div class="field">
-          <label for="wishText" data-my="ဆုမွန်ကောင်း / မှတ်ချက် (ရှိလျှင်)" data-en="Wishes / notes (optional)" data-th="คำอวยพร / หมายเหตุ (ถ้ามี)" data-ko="축하 메시지 / 메모 (선택)">ဆုမွန်ကောင်း / မှတ်ချက် (ရှိလျှင်)</label>
-          <textarea id="wishText" data-my-ph="ဥပမာ — စုံတွဲအတွက် ဆုမွန်ကောင်းစကား ရေးပါ" data-en-ph="e.g. a wish for the couple" data-th-ph="เช่น คำอวยพรสำหรับคู่บ่าวสาว" data-ko-ph="예: 신랑·신부를 위한 축하 메시지" placeholder="ဥပမာ — စုံတွဲအတွက် ဆုမွန်ကောင်းစကား ရေးပါ"></textarea>
+          <label for="wishText"><span class="step-num" aria-hidden="true">4</span><span data-my="ဆုမွန်ကောင်း / မှတ်ချက် (ရှိလျှင်)" data-en="Wishes / notes (optional)" data-th="คำอวยพร / หมายเหตุ (ถ้ามี)" data-ko="축하 메시지 / 메모 (선택)">ဆုမွန်ကောင်း / မှတ်ချက် (ရှိလျှင်)</span></label>
+          <textarea id="wishText" data-my-ph="ဥပမာ — မင်္ဂလာဇနီးမောင်နှံ ထာဝရ ပျော်ရွှင်ချမ်းမြေ့ပါစေ…" data-en-ph="e.g. Wishing you both a lifetime of happiness…" data-th-ph="เช่น ขอให้ทั้งสองท่านมีความสุขตลอดไป…" data-ko-ph="예: 두 분 평생 행복하시길 바랍니다…" placeholder="ဥပမာ — မင်္ဂလာဇနီးမောင်နှံ ထာဝရ ပျော်ရွှင်ချမ်းမြေ့ပါစေ…"></textarea>
         </div>
 
         <div class="btn-row">
-          <button class="btn gold" id="rsvpBtn" type="button" data-my="အကြောင်းပြန်စာ ဖန်တီးရန်" data-en="Create My Reply" data-th="สร้างข้อความตอบรับ" data-ko="회신 메시지 만들기">အကြောင်းပြန်စာ ဖန်တီးရန်</button>
+          <button class="btn gold rsvp-submit" id="rsvpBtn" type="button" data-my="အကြောင်းပြန်စာ ဖန်တီးရန်" data-en="Create My Reply" data-th="สร้างข้อความตอบรับ" data-ko="회신 메시지 만들기">အကြောင်းပြန်စာ ဖန်တီးရန်</button>
         </div>
-        <div id="rsvpOut" aria-live="polite"></div>
-        <div class="btn-row" id="rsvpCopyRow" style="display:none;">
-          <button class="btn primary" id="rsvpCopy" type="button" data-my="အကြောင်းပြန်စာကို Copy ကူးရန်" data-en="Copy My Reply" data-th="คัดลอกข้อความตอบรับ" data-ko="회신 복사하기">အကြောင်းပြန်စာကို Copy ကူးရန်</button>
+        <div id="rsvpPreview">
+          <p class="rsvp-preview-label"><span data-my="သင့် အကြောင်းပြန်စာ" data-en="Your reply" data-th="ข้อความตอบรับของท่าน" data-ko="내 회신 메시지">သင့် အကြောင်းပြန်စာ</span></p>
+          <div id="rsvpOut" aria-live="polite"></div>
+          <div class="btn-row">
+            <button class="btn primary rsvp-copy-btn" id="rsvpCopy" type="button" data-my="အကြောင်းပြန်စာကို Copy ကူးရန်" data-en="Copy My Reply" data-th="คัดลอกข้อความตอบรับ" data-ko="회신 복사하기">အကြောင်းပြန်စာကို Copy ကူးရန်</button>
+          </div>
+          <p id="rsvpHint" data-my="Copy ကူးပြီး ဖိတ်စာ လက်ခံရရှိတဲ့ Messenger / Viber chat ထဲမှာ Paste လုပ်ပြီး ပြန်ပို့ပေးပါ။" data-en="Copy this reply and paste it back into the Messenger / Viber chat where you received this invitation." data-th="คัดลอกข้อความนี้แล้ววางส่งกลับในแชท Messenger / Viber ที่ท่านได้รับคำเชิญนี้" data-ko="이 회신을 복사하여 초대장을 받으신 Messenger / Viber 채팅에 붙여넣어 보내 주세요.">Copy ကူးပြီး ဖိတ်စာ လက်ခံရရှိတဲ့ Messenger / Viber chat ထဲမှာ Paste လုပ်ပြီး ပြန်ပို့ပေးပါ။</p>
         </div>
-        <p id="rsvpHint" style="display:none; text-align:center; color:var(--muted); font-size:14.5px; margin:14px 4px 0;" data-my="Copy ကူးပြီး ဖိတ်စာ လက်ခံရရှိတဲ့ Messenger / Viber chat ထဲမှာ Paste လုပ်ပြီး ပြန်ပို့ပေးပါ။" data-en="Copy this reply and paste it back into the Messenger / Viber chat where you received this invitation." data-th="คัดลอกข้อความนี้แล้ววางส่งกลับในแชท Messenger / Viber ที่ท่านได้รับคำเชิญนี้" data-ko="이 회신을 복사하여 초대장을 받으신 Messenger / Viber 채팅에 붙여넣어 보내 주세요.">Copy ကူးပြီး ဖိတ်စာ လက်ခံရရှိတဲ့ Messenger / Viber chat ထဲမှာ Paste လုပ်ပြီး ပြန်ပို့ပေးပါ။</p>
       </section>
 
 
@@ -1080,6 +1171,7 @@
           });
           updateGuestLine();
           updateCalendarLink();
+          if (typeof rsvpShown !== 'undefined' && rsvpShown) buildRsvp(false);
         }
         var langBtn = document.getElementById('langBtn');
         var langMenu = document.getElementById('langMenu');
@@ -1114,20 +1206,40 @@
         function updateGuestLine() {
           var el = document.getElementById('guestLine');
           if (!el) return;
-          if (!guestName) { el.classList.remove('show'); el.textContent = ''; return; }
+          var card = document.querySelector('.cover-card');
+          if (!guestName) {
+            el.classList.remove('show'); el.textContent = '';
+            if (card) card.classList.remove('has-guest');
+            return;
+          }
           el.textContent = '';
-          var greet = {
-            my: 'လေးစားစွာ ဖိတ်ကြားအပ်ပါသည် — ',
-            en: 'Warmly invited — ',
-            th: 'ขอเรียนเชิญด้วยความยินดี — ',
-            ko: '정중히 초대합니다 — '
+          var label = {
+            my: 'ဖိတ်ကြားခံရသူ',
+            en: 'Invited Guest',
+            th: 'แขกผู้มีเกียรติ',
+            ko: '초대 손님'
           };
-          el.appendChild(document.createTextNode(greet[lang] || greet.my));
+          function ornament(cls) {
+            var o = document.createElement('div');
+            o.className = 'ornament g-orn ' + cls;
+            o.setAttribute('aria-hidden', 'true');
+            var d = document.createElement('span');
+            d.className = 'diamond';
+            o.appendChild(d);
+            return o;
+          }
+          var lab = document.createElement('span');
+          lab.className = 'g-label';
+          lab.textContent = label[lang] || label.my;
           var span = document.createElement('span');
-          span.className = 'g-name';
+          span.className = 'g-name gold-foil';
           span.textContent = guestName;
+          el.appendChild(ornament('top'));
+          el.appendChild(lab);
           el.appendChild(span);
+          el.appendChild(ornament('bottom'));
           el.classList.add('show');
+          if (card) card.classList.add('has-guest');
         }
         updateGuestLine();
         if (guestName) {
@@ -1737,18 +1849,65 @@
         /* ---------- RSVP message builder ---------- */
         var guests = 1;
         var gVal = document.getElementById('gVal');
-        document.getElementById('gMinus').addEventListener('click', function () {
+        var gMinus = document.getElementById('gMinus');
+        var gPlus = document.getElementById('gPlus');
+        var rsvpShown = false;
+        function syncStepper() {
+          gVal.textContent = guests;
+          gMinus.disabled = guests <= 1;
+          gPlus.disabled = guests >= 20;
+        }
+        function attendValue() {
+          var checked = document.querySelector('input[name="attend"]:checked');
+          return checked ? checked.value : 'yes';
+        }
+        function syncAttend() {
+          var attending = attendValue() === 'yes';
+          var field = document.getElementById('guestCountField');
+          if (field) {
+            field.classList.toggle('is-hidden', !attending);
+            field.setAttribute('aria-hidden', attending ? 'false' : 'true');
+          }
+          gMinus.disabled = !attending || guests <= 1;
+          gPlus.disabled = !attending || guests >= 20;
+        }
+        gMinus.addEventListener('click', function () {
           if (guests > 1) guests--;
-          gVal.textContent = guests;
+          syncStepper(); refreshRsvp();
         });
-        document.getElementById('gPlus').addEventListener('click', function () {
+        gPlus.addEventListener('click', function () {
           if (guests < 20) guests++;
-          gVal.textContent = guests;
+          syncStepper(); refreshRsvp();
         });
+        document.querySelectorAll('input[name="attend"]').forEach(function (radio) {
+          radio.addEventListener('change', function () { syncAttend(); refreshRsvp(); });
+        });
+        var nameInput = document.getElementById('guestName');
+        nameInput.addEventListener('input', function () {
+          if (nameInput.value.trim()) {
+            document.getElementById('nameField').classList.remove('has-error');
+          }
+          refreshRsvp();
+        });
+        document.getElementById('wishText').addEventListener('input', refreshRsvp);
+        syncStepper();
+        syncAttend();
         var rsvpText = '';
-        document.getElementById('rsvpBtn').addEventListener('click', function () {
+        function refreshRsvp() {
+          if (rsvpShown) buildRsvp(false);
+        }
+        function buildRsvp(announce) {
           var name = document.getElementById('guestName').value.trim();
-          var attend = document.querySelector('input[name="attend"]:checked').value;
+          if (!name) {
+            document.getElementById('nameField').classList.add('has-error');
+            if (announce) {
+              nameInput.focus();
+              nameInput.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+            }
+            return;
+          }
+          document.getElementById('nameField').classList.remove('has-error');
+          var attend = attendValue();
           var wish = document.getElementById('wishText').value.trim();
           var lines = [];
           if (lang === 'th') {
@@ -1785,12 +1944,17 @@
             lines.push('ကျေးဇူးတင်ပါသည်။');
           }
           rsvpText = lines.join('\n');
-          var out = document.getElementById('rsvpOut');
-          renderRich(out, rsvpText);
-          out.style.display = 'block';
-          document.getElementById('rsvpCopyRow').style.display = 'flex';
-          document.getElementById('rsvpHint').style.display = 'block';
-          burstSparkles();
+          renderRich(document.getElementById('rsvpOut'), rsvpText);
+          var preview = document.getElementById('rsvpPreview');
+          preview.classList.add('show');
+          rsvpShown = true;
+          if (announce) {
+            burstSparkles();
+            preview.scrollIntoView({ behavior: reduced ? 'auto' : 'smooth', block: 'center' });
+          }
+        }
+        document.getElementById('rsvpBtn').addEventListener('click', function () {
+          buildRsvp(true);
         });
         document.getElementById('rsvpCopy').addEventListener('click', function () {
           if (rsvpText) copyText(rsvpText, document.getElementById('rsvpCopy'));
