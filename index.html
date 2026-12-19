@@ -4,6 +4,9 @@
     <meta charset="utf-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
     <meta name="color-scheme" content="light dark" />
+    <meta http-equiv="Cache-Control" content="no-cache, no-store, must-revalidate" />
+    <meta http-equiv="Pragma" content="no-cache" />
+    <meta http-equiv="Expires" content="0" />
     <link rel="icon" href="data:," />
     <title>ထိမ်းမြားမင်္ဂလာ ဖိတ်ကြားလွှာ — မောင်နေလင်းထိုက် &amp; မဇာဇာသက်</title>
     <meta name="description" content="မောင်နေလင်းထိုက် &amp; မဇာဇာသက် • ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ ၄ ရက် • ရနောင်းမြို့၊ ထိုင်းနိုင်ငံ — လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်" />
@@ -11,7 +14,8 @@
     <meta property="og:site_name" content="ထိမ်းမြားမင်္ဂလာ ဖိတ်ကြားလွှာ" />
     <meta property="og:title" content="ထိမ်းမြားမင်္ဂလာ ဖိတ်ကြားလွှာ" />
     <meta property="og:description" content="မောင်နေလင်းထိုက် &amp; မဇာဇာသက် • ၂၀၂၇ ခုနှစ်၊ ဖေဖော်ဝါရီလ ၄ ရက် • ရနောင်းမြို့၊ ထိုင်းနိုင်ငံ — လေးစားစွာ ဖိတ်ကြားအပ်ပါသည်" />
-    <meta property="og:url" content="https://naylin-zarzar-wedding.vercel.app/" />
+    <!-- No canonical-URL meta tag on purpose: messengers must open the
+         actual shared URL, including ?to=GuestName, not the bare domain. -->
     <meta property="og:image" content="https://naylin-zarzar-wedding.vercel.app/og-image.jpg" />
     <meta property="og:image:secure_url" content="https://naylin-zarzar-wedding.vercel.app/og-image.jpg" />
     <meta property="og:image:type" content="image/jpeg" />
@@ -404,10 +408,20 @@
       @keyframes foilShine { 0%,100% { background-position: 0% center; } 50% { background-position: 100% center; } }
       .cover-names.gold-foil, .hero-names .gold-foil { text-shadow: none; filter: drop-shadow(0 1px 0 rgba(253,254,254,.85)); }
       /* Invited guest's name on the cover — unmissable and elegant */
-      .cover-card { overflow-y: auto; }
+      .cover-card { overflow-y: auto; justify-content: center; justify-content: safe center; }
       .cover-card.has-guest .cover-arch { width: min(196px, 54vw); }
       .cover-card.has-guest .cover-invite { margin-top: 16px; font-size: 32px; }
       .cover-card.has-guest .cover-date { margin: 6px 0 16px; }
+      /* Short phone screens: shrink the arch so the guest plaque and the
+         open seal are both visible without scrolling. */
+      @media (max-height: 740px) {
+        .cover-card.has-guest { padding-top: 18px; padding-bottom: 18px; }
+        .cover-card.has-guest .cover-arch { width: min(158px, 46vw); }
+        .cover-card.has-guest .cover-invite { margin-top: 10px; font-size: 29px; }
+        .cover-card.has-guest .cover-date { margin: 4px 0 12px; }
+        .cover-card.has-guest .guest-line { margin-bottom: 16px; padding: 10px 20px 12px; }
+        .cover-card.has-guest .seal { width: 76px; height: 76px; }
+      }
       .guest-line {
         display: none; margin: 0 auto 22px; max-width: min(430px, 94%);
         background: rgba(253,254,254,.9); border: 1px solid var(--gold-soft);
@@ -1197,13 +1211,65 @@
           });
         });
 
-        /* ---------- Guest-name personalisation (?to=Name) ---------- */
+        /* ---------- Guest-name personalisation ----------
+           Bulletproof name lookup, because messengers can mangle links:
+           accepts ?to=Name, ?guest=Name, #to=Name and #guest=Name (also
+           after an & in the hash, e.g. #invite&to=Name), tolerates one
+           extra layer of percent-encoding, and remembers the last name
+           seen on this device so reopening the bare link still shows it.
+           A name in the URL always overrides the remembered one. */
         var guestName = '';
-        try {
-          var params = new URLSearchParams(window.location.search);
-          guestName = (params.get('to') || params.get('guest') || '').trim().slice(0, 60);
-        } catch (e) { guestName = ''; }
+        var lastPrefilledGuest = '';
+        var GUEST_STORE_KEY = 'naylin-zarzar-invited-guest';
+        function cleanGuestName(v) {
+          if (!v) return '';
+          var s = String(v);
+          for (var i = 0; i < 2 && /%[0-9A-Fa-f]{2}/.test(s); i++) {
+            try {
+              var d = decodeURIComponent(s.replace(/\+/g, ' '));
+              if (d === s) break;
+              s = d;
+            } catch (e) { break; }
+          }
+          return s.replace(/\s+/g, ' ').trim().slice(0, 60);
+        }
+        function nameFromParams(str) {
+          if (!str) return '';
+          var s = String(str).replace(/^[#?\/]+/, '');
+          var q = s.indexOf('?');
+          if (q !== -1) s = s.slice(q + 1);
+          s = s.replace(/;/g, '&');
+          try {
+            var p = new URLSearchParams(s);
+            var keys = ['to', 'guest', 'To', 'Guest', 'TO', 'GUEST'];
+            for (var i = 0; i < keys.length; i++) {
+              var v = cleanGuestName(p.get(keys[i]));
+              if (v) return v;
+            }
+          } catch (e) { /* fall through to the manual match below */ }
+          var m = s.match(/(?:^|&)(?:to|guest)=([^&]*)/i);
+          return m ? cleanGuestName(m[1]) : '';
+        }
+        function resolveGuestName() {
+          var fromUrl = '';
+          try {
+            fromUrl = nameFromParams(window.location.search) ||
+                      nameFromParams(window.location.hash);
+          } catch (e) { fromUrl = ''; }
+          if (fromUrl) {
+            guestName = fromUrl;
+            try { window.localStorage.setItem(GUEST_STORE_KEY, guestName); } catch (e) {}
+            return guestName;
+          }
+          if (!guestName) {
+            try {
+              guestName = cleanGuestName(window.localStorage.getItem(GUEST_STORE_KEY));
+            } catch (e) { guestName = ''; }
+          }
+          return guestName;
+        }
         function updateGuestLine() {
+          resolveGuestName();
           var el = document.getElementById('guestLine');
           if (!el) return;
           var card = document.querySelector('.cover-card');
@@ -1240,12 +1306,24 @@
           el.appendChild(ornament('bottom'));
           el.classList.add('show');
           if (card) card.classList.add('has-guest');
-        }
-        updateGuestLine();
-        if (guestName) {
+          /* Pre-fill the RSVP name; never overwrite a name the guest
+             typed themselves (only our own earlier pre-fill). */
           var rsvpNameInput = document.getElementById('guestName');
-          if (rsvpNameInput && !rsvpNameInput.value) rsvpNameInput.value = guestName;
+          if (rsvpNameInput && (!rsvpNameInput.value ||
+              rsvpNameInput.value === lastPrefilledGuest)) {
+            rsvpNameInput.value = guestName;
+            lastPrefilledGuest = guestName;
+          }
         }
+        /* Run now, and again at every later timing point, so the plaque
+           shows no matter when the script executes or the link changes. */
+        updateGuestLine();
+        if (document.readyState === 'loading') {
+          document.addEventListener('DOMContentLoaded', updateGuestLine);
+        }
+        window.addEventListener('load', updateGuestLine);
+        window.addEventListener('hashchange', updateGuestLine);
+        window.addEventListener('popstate', updateGuestLine);
 
         /* ---------- Modern joyful wedding tune (Web Audio) ----------
            One original upbeat pop-wedding instrumental at 118 BPM in
